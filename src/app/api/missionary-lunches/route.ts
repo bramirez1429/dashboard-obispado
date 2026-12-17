@@ -20,6 +20,22 @@ function isValidDate(value: unknown): value is string {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+const settingsFields = "companionship_count,companionship_1_name,companionship_2_name,chacabuco_1_elders,chacabuco_2_elders";
+
+export async function GET() {
+  const { data, error } = await supabaseAdmin
+    .from("missionary_lunch_settings")
+    .select(settingsFields)
+    .eq("id", 1)
+    .single();
+
+  if (error || !data) {
+    console.error("Error cargando compañerismos:", error?.message);
+    return privateJson({ success: false, error: "No se pudieron cargar los compañerismos" }, 500);
+  }
+  return privateJson({ success: true, settings: data });
+}
+
 export async function PATCH(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -50,33 +66,38 @@ export async function PATCH(request: Request) {
   }
 
   const values = body as Record<string, unknown>;
-  const chacabuco1 = typeof values.chacabuco_1_elders === "string"
-    ? values.chacabuco_1_elders.trim()
-    : "";
-  const chacabuco2 = typeof values.chacabuco_2_elders === "string"
-    ? values.chacabuco_2_elders.trim()
-    : "";
+  const count = values.companionship_count;
+  const name1 = typeof values.companionship_1_name === "string" ? values.companionship_1_name.trim() : "";
+  const name2 = typeof values.companionship_2_name === "string" ? values.companionship_2_name.trim() : "";
+  const elders1 = typeof values.chacabuco_1_elders === "string" ? values.chacabuco_1_elders.trim() : "";
+  const elders2 = typeof values.chacabuco_2_elders === "string" ? values.chacabuco_2_elders.trim() : "";
 
-  if (!chacabuco1 || !chacabuco2 || chacabuco1.length > 200 || chacabuco2.length > 200) {
-    return privateJson({ success: false, error: "Ingresá los nombres de ambos compañerismos" }, 400);
+  if ((count !== 1 && count !== 2) || !name1 || !name2 ||
+      name1.length > 80 || name2.length > 80 || elders1.length > 200 || elders2.length > 200) {
+    return privateJson({ success: false, error: "Revisá la cantidad y los nombres de los compañerismos" }, 400);
   }
 
-  // Mantiene la lógica actual: los nombres asignados se aplican a los
-  // registros existentes sin cambiar fechas, horarios ni reservas.
-  const { error } = await supabaseAdmin
-    .from("Missionary_lunches")
+  // La configuración es independiente de las reservas existentes.
+  const { data, error } = await supabaseAdmin
+    .from("missionary_lunch_settings")
     .update({
-      chacabuco_1_elders: chacabuco1,
-      chacabuco_2_elders: chacabuco2,
+      configuration_enabled: true,
+      companionship_count: count,
+      companionship_1_name: name1,
+      companionship_2_name: name2,
+      chacabuco_1_elders: elders1,
+      chacabuco_2_elders: elders2,
     })
-    .not("id", "is", null);
+    .eq("id", 1)
+    .select(settingsFields)
+    .single();
 
-  if (error) {
-    console.error("Error actualizando misioneros:", error.message);
-    return privateJson({ success: false, error: "No se pudieron actualizar los nombres" }, 500);
+  if (error || !data) {
+    console.error("Error actualizando compañerismos:", error?.message);
+    return privateJson({ success: false, error: "No se pudieron actualizar los compañerismos" }, 500);
   }
 
-  return privateJson({ success: true });
+  return privateJson({ success: true, settings: data });
 }
 
 export async function DELETE(request: Request) {
