@@ -37,13 +37,14 @@ type LunchFormValues = {
   person_name: string;
   lunch_time: string;
   companionship: Companionship;
-  chacabuco_1_elders?: string;
-  chacabuco_2_elders?: string;
 };
 
 const weekdayLabels = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 type MissionariesFormValues = {
+  companionship_count: 1 | 2;
+  companionship_1_name: string;
+  companionship_2_name: string;
   chacabuco_1_elders: string;
   chacabuco_2_elders: string;
 };
@@ -63,43 +64,17 @@ const MONTHS_ES = [
   "Diciembre",
 ];
 
-const companionshipLabels: Record<Companionship, string> = {
-  chacabuco_1: "Chacabuco 1",
-  chacabuco_2: "Chacabuco 2",
-  both: "Ambos compañerismos",
+const DEFAULT_SETTINGS: MissionariesFormValues = {
+  companionship_count: 2,
+  companionship_1_name: "Chacabuco 1",
+  companionship_2_name: "Chacabuco 2",
+  chacabuco_1_elders: "Élder Romero y Élder Vaklerio",
+  chacabuco_2_elders: "Élder Castro y Élder Vance",
 };
 
-const DEFAULT_CHACABUCO_1_ELDERS = "Élder Romero y Élder Vaklerio";
-const DEFAULT_CHACABUCO_2_ELDERS = "Élder Castro y Élder Vance";
-
-const getChacabuco1Elders = (lunch?: MissionaryLunch | null) =>
-  lunch?.chacabuco_1_elders || DEFAULT_CHACABUCO_1_ELDERS;
-
-const getChacabuco2Elders = (lunch?: MissionaryLunch | null) =>
-  lunch?.chacabuco_2_elders || DEFAULT_CHACABUCO_2_ELDERS;
-
-const getCompanionshipLabel = (lunch: MissionaryLunch) => {
-  if (lunch.companionship === "chacabuco_1") {
-    return `Chacabuco 1 - ${getChacabuco1Elders(lunch)}`;
-  }
-
-  if (lunch.companionship === "chacabuco_2") {
-    return `Chacabuco 2 - ${getChacabuco2Elders(lunch)}`;
-  }
-
-  if (lunch.companionship === "both") {
-    return "Ambos compañerismos";
-  }
-
-  return lunch.companionship ? companionshipLabels[lunch.companionship] : "";
-};
-
-const getCompanionshipShortLabel = (companionship?: string | null) => {
-  if (companionship === "chacabuco_1") return "Chacabuco 1";
-  if (companionship === "chacabuco_2") return "Chacabuco 2";
-  if (companionship === "both") return "Ambos compañerismos";
-  return "";
-};
+function groupLabel(name: string, elders?: string | null) {
+  return elders ? `${name} - ${elders}` : name;
+}
 
 const lunchTimeOptions = [
   { label: "12:00", value: "12:00" },
@@ -199,10 +174,12 @@ export default function MissionaryLunchCalendar({
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingMissionaries, setIsSavingMissionaries] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [chacabuco1Elders, setChacabuco1Elders] = useState(DEFAULT_CHACABUCO_1_ELDERS);
-  const [chacabuco2Elders, setChacabuco2Elders] = useState(DEFAULT_CHACABUCO_2_ELDERS);
+  const [settings, setSettings] = useState<MissionariesFormValues>(DEFAULT_SETTINGS);
+  const [settingsReady, setSettingsReady] = useState(false);
+  const [settingsLoading, setSettingsLoading] = useState(false);
   const [form] = Form.useForm<LunchFormValues>();
   const [missionariesForm] = Form.useForm<MissionariesFormValues>();
+  const configuredCount = Form.useWatch("companionship_count", missionariesForm) ?? settings.companionship_count;
   const selectedLunchDetailRef = useRef<HTMLDivElement | null>(null);
 
   const calendarDays = useMemo(() => getCalendarDays(currentMonth), [currentMonth]);
@@ -210,25 +187,63 @@ export default function MissionaryLunchCalendar({
   const lunchesByDate = useMemo(() => {
     return new Map(lunches.map((lunch) => [lunch.lunch_date, lunch]));
   }, [lunches]);
-  const companionshipOptions = useMemo(
-    () => [
-      { value: "chacabuco_1", label: `Chacabuco 1 - ${chacabuco1Elders}` },
-      { value: "chacabuco_2", label: `Chacabuco 2 - ${chacabuco2Elders}` },
-      { value: "both", label: "Ambos compañerismos" },
-    ],
-    [chacabuco1Elders, chacabuco2Elders],
-  );
-  const getCalendarCompanionshipLabel = (lunch: MissionaryLunch) => {
-    if (lunch.companionship === "chacabuco_1") {
-      return `Chacabuco 1 - ${lunch.chacabuco_1_elders || chacabuco1Elders}`;
+  const companionshipOptions = useMemo(() => {
+    const options = [
+      { value: "chacabuco_1", label: groupLabel(settings.companionship_1_name, settings.chacabuco_1_elders) },
+    ];
+    if (settings.companionship_count === 2) {
+      options.push(
+        { value: "chacabuco_2", label: groupLabel(settings.companionship_2_name, settings.chacabuco_2_elders) },
+        { value: "both", label: "Ambos compañerismos" },
+      );
+    } else if (isAdminMode && occupiedLunch?.companionship && occupiedLunch.companionship !== "chacabuco_1") {
+      options.push({
+        value: occupiedLunch.companionship,
+        label: occupiedLunch.companionship === "both"
+          ? "Ambos compañerismos (reserva existente)"
+          : `${settings.companionship_2_name} (reserva existente)`,
+      });
     }
+    return options;
+  }, [settings, occupiedLunch, isAdminMode]);
 
-    if (lunch.companionship === "chacabuco_2") {
-      return `Chacabuco 2 - ${lunch.chacabuco_2_elders || chacabuco2Elders}`;
-    }
-
-    return getCompanionshipLabel(lunch);
+  const getCompanionshipShortLabel = (companionship?: Companionship | null) => {
+    if (companionship === "chacabuco_1") return settings.companionship_1_name;
+    if (companionship === "chacabuco_2") return settings.companionship_2_name;
+    if (companionship === "both") return "Ambos compañerismos";
+    return "";
   };
+
+  const getCalendarCompanionshipLabel = (lunch: MissionaryLunch) => {
+    const first = groupLabel(settings.companionship_1_name, lunch.chacabuco_1_elders);
+    const second = groupLabel(settings.companionship_2_name, lunch.chacabuco_2_elders);
+    if (lunch.companionship === "both") return `${first} / ${second}`;
+    if (lunch.companionship === "chacabuco_1") return first;
+    if (lunch.companionship === "chacabuco_2") return second;
+    return "";
+  };
+
+  const loadSettings = useCallback(async () => {
+    setSettingsLoading(true);
+    try {
+      const response = await fetch("/api/missionary-lunches", { cache: "no-store" });
+      const result = (await response.json()) as { settings?: MissionariesFormValues };
+      if (!response.ok || !result.settings) throw new Error("Configuración no disponible");
+      setSettings(result.settings);
+      setSettingsReady(true);
+      return result.settings;
+    } catch {
+      setSettingsReady(false);
+      message.error("No se pudieron cargar los compañerismos. Intentá nuevamente.");
+      return null;
+    } finally {
+      setSettingsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
 
   const loadLunchesByMonth = async (targetMonth: Date) => {
     const startDate = new Date(targetMonth.getFullYear(), targetMonth.getMonth(), 1)
@@ -256,11 +271,6 @@ export default function MissionaryLunchCalendar({
     }
 
     const loadedLunches = (data ?? []) as MissionaryLunch[];
-    const latestLunchWithElders = loadedLunches.find(
-      (lunch) => lunch.chacabuco_1_elders || lunch.chacabuco_2_elders,
-    );
-    setChacabuco1Elders(latestLunchWithElders?.chacabuco_1_elders || DEFAULT_CHACABUCO_1_ELDERS);
-    setChacabuco2Elders(latestLunchWithElders?.chacabuco_2_elders || DEFAULT_CHACABUCO_2_ELDERS);
     setLunches(loadedLunches);
     setIsLoading(false);
     return loadedLunches;
@@ -293,11 +303,6 @@ export default function MissionaryLunchCalendar({
     }
 
     const loadedLunches = (data ?? []) as MissionaryLunch[];
-    const latestLunchWithElders = loadedLunches.find(
-      (lunch) => lunch.chacabuco_1_elders || lunch.chacabuco_2_elders,
-    );
-    setChacabuco1Elders(latestLunchWithElders?.chacabuco_1_elders || DEFAULT_CHACABUCO_1_ELDERS);
-    setChacabuco2Elders(latestLunchWithElders?.chacabuco_2_elders || DEFAULT_CHACABUCO_2_ELDERS);
     setLunches(loadedLunches);
     setIsLoading(false);
     return loadedLunches;
@@ -353,18 +358,24 @@ export default function MissionaryLunchCalendar({
     form.resetFields();
   };
 
-  const handleOpenCreateLunchModal = (date: Date) => {
+  const handleOpenCreateLunchModal = async (date: Date) => {
+    const currentSettings = await loadSettings();
+    if (!currentSettings) return;
     setSelectedDate(date);
     setOccupiedLunch(null);
     form.resetFields();
+    if (currentSettings.companionship_count === 1) {
+      form.setFieldValue("companionship", "chacabuco_1");
+    }
     setIsModalOpen(true);
   };
 
-  const handleEditLunch = () => {
+  const handleEditLunch = async () => {
     if (!isAdminMode || !occupiedLunch) {
       return;
     }
 
+    if (!(await loadSettings())) return;
     const [year, month, day] = occupiedLunch.lunch_date.split("-").map(Number);
     setSelectedDate(new Date(year, month - 1, day));
     form.setFieldsValue({
@@ -427,9 +438,8 @@ export default function MissionaryLunchCalendar({
   const handleDayClick = (day: Date) => {
     const dateKey = toDateKey(day);
     const lunch = lunchesByDate.get(dateKey);
-    setSelectedDate(day);
-
     if (lunch?.status === "occupied") {
+      setSelectedDate(day);
       setOccupiedLunch(lunch);
       setIsModalOpen(false);
       form.resetFields();
@@ -444,7 +454,7 @@ export default function MissionaryLunchCalendar({
       return;
     }
 
-    handleOpenCreateLunchModal(day);
+    void handleOpenCreateLunchModal(day);
   };
 
   const handleShareCalendar = () => {
@@ -621,17 +631,9 @@ export default function MissionaryLunchCalendar({
       return;
     }
 
-    const latestLunchWithElders = lunches.find(
-      (lunch) => lunch.chacabuco_1_elders || lunch.chacabuco_2_elders,
-    );
-    const currentChacabuco1 =
-      latestLunchWithElders?.chacabuco_1_elders || DEFAULT_CHACABUCO_1_ELDERS;
-    const currentChacabuco2 =
-      latestLunchWithElders?.chacabuco_2_elders || DEFAULT_CHACABUCO_2_ELDERS;
-    missionariesForm.setFieldsValue({
-      chacabuco_1_elders: currentChacabuco1,
-      chacabuco_2_elders: currentChacabuco2,
-    });
+    const currentSettings = await loadSettings();
+    if (!currentSettings) return;
+    missionariesForm.setFieldsValue(currentSettings);
     setIsMissionariesModalOpen(true);
   };
 
@@ -644,20 +646,23 @@ export default function MissionaryLunchCalendar({
     setIsSavingMissionaries(true);
 
     try {
-      const chacabuco1 = values.chacabuco_1_elders?.trim() || DEFAULT_CHACABUCO_1_ELDERS;
-      const chacabuco2 = values.chacabuco_2_elders?.trim() || DEFAULT_CHACABUCO_2_ELDERS;
+      const nextSettings: MissionariesFormValues = {
+        companionship_count: values.companionship_count,
+        companionship_1_name: values.companionship_1_name.trim(),
+        companionship_2_name: (values.companionship_2_name ?? settings.companionship_2_name).trim(),
+        chacabuco_1_elders: (values.chacabuco_1_elders ?? "").trim(),
+        chacabuco_2_elders: (values.chacabuco_2_elders ?? settings.chacabuco_2_elders).trim(),
+      };
       const response = await fetch("/api/missionary-lunches", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chacabuco_1_elders: chacabuco1,
-          chacabuco_2_elders: chacabuco2,
-        }),
+        body: JSON.stringify(nextSettings),
         cache: "no-store",
       });
       const result = (await response.json()) as {
         success?: boolean;
         error?: string;
+        settings?: MissionariesFormValues;
       };
 
       if (!response.ok || !result.success) {
@@ -665,11 +670,10 @@ export default function MissionaryLunchCalendar({
         return;
       }
 
-      setChacabuco1Elders(chacabuco1);
-      setChacabuco2Elders(chacabuco2);
-      message.success("Nombres de misioneros actualizados.");
+      setSettings(result.settings ?? nextSettings);
+      setSettingsReady(true);
+      message.success("Compañerismos actualizados.");
       handleCloseMissionariesModal();
-      await loadLunches();
     } catch {
       message.error("No se pudieron actualizar los nombres.");
     } finally {
@@ -683,6 +687,10 @@ export default function MissionaryLunchCalendar({
       return;
     }
 
+    if (!settingsReady) {
+      message.error("No se pudieron cargar los compañerismos.");
+      return;
+    }
     setIsSaving(true);
 
     try {
@@ -693,8 +701,8 @@ export default function MissionaryLunchCalendar({
         p_person_name: values.person_name.trim(),
         p_lunch_time: values.lunch_time,
         p_companionship: values.companionship,
-        p_chacabuco_1_elders: chacabuco1Elders,
-        p_chacabuco_2_elders: chacabuco2Elders,
+        p_chacabuco_1_elders: settings.chacabuco_1_elders,
+        p_chacabuco_2_elders: settings.chacabuco_2_elders,
       });
 
       if (error) {
@@ -731,6 +739,12 @@ export default function MissionaryLunchCalendar({
           return;
         }
 
+        if (errorMessage.toLowerCase().includes("compañerismo")) {
+          const currentSettings = await loadSettings();
+          if (currentSettings?.companionship_count === 1 && !occupiedLunch) {
+            form.setFieldValue("companionship", "chacabuco_1");
+          }
+        }
         message.error(error?.message || "No se pudo guardar el almuerzo.");
         return;
       }
@@ -786,8 +800,8 @@ export default function MissionaryLunchCalendar({
             </Button>
           ) : null}
           {isAdminMode ? (
-            <Button type="default" icon={<TeamOutlined />} onClick={handleOpenMissionariesModal}>
-              Misioneros
+            <Button type="default" icon={<TeamOutlined />} loading={settingsLoading} onClick={handleOpenMissionariesModal}>
+              Compañerismos
             </Button>
           ) : null}
         </div>
@@ -856,6 +870,7 @@ export default function MissionaryLunchCalendar({
                   } ${isSelected ? "simple-calendar-day-selected" : ""}`}
                   type="button"
                   key={dateKey}
+                  disabled={settingsLoading}
                   onClick={() => handleDayClick(day)}
                 >
                   <span className="calendar-day-number">{day.getDate()}</span>
@@ -967,11 +982,12 @@ export default function MissionaryLunchCalendar({
             <Select
               size="large"
               placeholder="Seleccioná el compañerismo"
+              disabled={!settingsReady || (settings.companionship_count === 1 && companionshipOptions.length === 1)}
               options={companionshipOptions}
             />
           </Form.Item>
 
-            <Button type="primary" htmlType="submit" size="large" block loading={isSaving}>
+            <Button type="primary" htmlType="submit" size="large" block loading={isSaving} disabled={!settingsReady}>
               Guardar
             </Button>
           </Form>
@@ -980,7 +996,7 @@ export default function MissionaryLunchCalendar({
 
       {mounted ? (
         <Modal
-          title="Misioneros asignados"
+          title="Configurar compañerismos"
           open={isMissionariesModalOpen}
           onCancel={handleCloseMissionariesModal}
           footer={null}
@@ -993,20 +1009,37 @@ export default function MissionaryLunchCalendar({
             onFinish={handleSaveMissionaries}
           >
             <Form.Item
-              label="Chacabuco 1"
-              name="chacabuco_1_elders"
-              rules={[{ required: true, message: "Ingresá los misioneros de Chacabuco 1" }]}
+              label="Cantidad de compañerismos"
+              name="companionship_count"
+              rules={[{ required: true, message: "Seleccioná la cantidad" }]}
             >
-              <Input size="large" placeholder={DEFAULT_CHACABUCO_1_ELDERS} />
+              <Select size="large" options={[
+                { value: 1, label: "Un compañerismo" },
+                { value: 2, label: "Dos compañerismos" },
+              ]} />
+            </Form.Item>
+            <Form.Item label="Nombre del compañerismo 1" name="companionship_1_name"
+              rules={[{ required: true, whitespace: true, message: "Ingresá un nombre" }]}>
+              <Input size="large" maxLength={80} />
+            </Form.Item>
+            <Form.Item label="Misioneros del compañerismo 1" name="chacabuco_1_elders">
+              <Input size="large" maxLength={200} placeholder="Nombres de los misioneros" />
             </Form.Item>
 
-            <Form.Item
-              label="Chacabuco 2"
-              name="chacabuco_2_elders"
-              rules={[{ required: true, message: "Ingresá los misioneros de Chacabuco 2" }]}
-            >
-              <Input size="large" placeholder={DEFAULT_CHACABUCO_2_ELDERS} />
-            </Form.Item>
+            {configuredCount === 2 ? (
+              <>
+                <Form.Item label="Nombre del compañerismo 2" name="companionship_2_name"
+                  rules={[{ required: true, whitespace: true, message: "Ingresá un nombre" }]}>
+                  <Input size="large" maxLength={80} />
+                </Form.Item>
+                <Form.Item label="Misioneros del compañerismo 2" name="chacabuco_2_elders">
+                  <Input size="large" maxLength={200} placeholder="Nombres de los misioneros" />
+                </Form.Item>
+              </>
+            ) : null}
+            <Typography.Paragraph type="secondary">
+              La cantidad elegida se aplica a las nuevas reservas. Las reservas existentes se conservan.
+            </Typography.Paragraph>
 
             <Button type="primary" htmlType="submit" size="large" block loading={isSavingMissionaries}>
               Guardar
