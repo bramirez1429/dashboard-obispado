@@ -1,7 +1,8 @@
 "use client";
 
-import { Button, Card, Form, Input, Select, Space, Typography, message } from "antd";
-import Link from "next/link";
+import { PageHeading } from "@/components/panel/PageHeading";
+
+import { Button, Card, Form, Input, Select, message } from "antd";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -18,8 +19,8 @@ type UserResponse = {
 };
 
 const roleOptions = [
-  { label: "Admin", value: "Admin" },
-  { label: "Gestion", value: "Bishopric" },
+  { label: "Administrador", value: "Admin" },
+  { label: "Gestión", value: "Bishopric" },
   { label: "Colaborador", value: "Leader" },
   { label: "Lectura", value: "Viewer" },
 ];
@@ -84,45 +85,25 @@ export default function EditUserForm() {
   };
 
   return (
-    <main style={{ padding: 24 }}>
-      <Card>
-        <Typography.Title level={3} style={{ marginTop: 0 }}>
-          Editar usuario
-        </Typography.Title>
-
-        <Form form={form} layout="vertical" onFinish={handleSubmit}>
-          <Form.Item
-            label="Nombre"
-            name="name"
-            rules={[{ required: true, message: "Ingrese el nombre" }]}
-          >
-            <Input />
-          </Form.Item>
-
-          <Form.Item
-            label="Email"
-            name="username"
-            rules={[{ required: true, message: "Ingrese el email" }]}
-          >
-            <Input />
-          </Form.Item>
-
-          <Form.Item
-            label="Rol"
-            name="role"
-            rules={[{ required: true, message: "Seleccione un rol" }]}
-          >
-            <Select options={roleOptions} />
-          </Form.Item>
-
-          <Space>
-            <Button type="primary" htmlType="submit" loading={isSaving}>
-              Guardar cambios
-            </Button>
-            <Link href="/dashboard/usuarios" prefetch={false}>
-              <Button>Cancelar</Button>
-            </Link>
-          </Space>
+    <main className="page-stack panel-form-page">
+      <PageHeading title="Editar usuario" back="/dashboard/usuarios" />
+      <Card className="form-card">
+        <Form form={form} layout="vertical" onFinish={handleSubmit} scrollToFirstError={{ focus: true }}>
+          <div className="panel-form-section">
+            <Form.Item label="Nombre" name="name" rules={[{ required: true, message: "Ingresá el nombre" }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item label="Usuario" name="username" rules={[{ required: true, message: "Ingresá el usuario" }]}>
+              <Input autoCapitalize="none" />
+            </Form.Item>
+            <Form.Item className="panel-wide" label="Rol" name="role" rules={[{ required: true, message: "Seleccioná un rol" }]}>
+              <Select options={roleOptions} />
+            </Form.Item>
+          </div>
+          <div className="panel-form-actions">
+            <Button href="/dashboard/usuarios" disabled={isSaving}>Cancelar</Button>
+            <Button type="primary" htmlType="submit" loading={isSaving}>Guardar cambios</Button>
+          </div>
         </Form>
       </Card>
     </main>

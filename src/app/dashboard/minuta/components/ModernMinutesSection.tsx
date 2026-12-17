@@ -5,16 +5,12 @@ import {
   DeleteOutlined,
   EditOutlined,
   FilePdfOutlined,
-  FileTextOutlined,
 } from "@ant-design/icons";
 import {
-  Avatar,
   Button,
-  Card,
   Divider,
   Empty,
   Flex,
-  Grid,
   Input,
   List,
   Modal,
@@ -47,12 +43,15 @@ type ModernMinutesSectionProps = {
 };
 
 const { Text } = Typography;
-const { useBreakpoint } = Grid;
 const TOUR_STORAGE_KEY = "dashboard-minuta-testimonies-tour-v1";
 
+function monthLabel(value: string) {
+  const month = Number(value.split("-")[1]);
+  if (!month || month > 12) return "";
+  return new Date(2000, month - 1, 1).toLocaleString("es-AR", { month: "short" }).replace(".", "");
+}
+
 const ModernMinutesSection = ({ minutes }: ModernMinutesSectionProps) => {
-  const screens = useBreakpoint();
-  const isMobile = !screens.md;
   const [messageApi, contextHolder] = message.useMessage();
   const [items, setItems] = useState(minutes);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -390,12 +389,12 @@ const ModernMinutesSection = ({ minutes }: ModernMinutesSectionProps) => {
           icon={<EditOutlined />}
           size="small"
           type="text"
-        />
+        >Editar</Button>
       </Link>
       <Divider vertical />
       <Popconfirm
         title="Borrar minuta"
-        description="Seguro que queres borrar esta minuta?"
+        description="¿Seguro que querés borrar esta minuta?"
         okText="Borrar"
         okButtonProps={{ danger: true }}
         cancelText="Cancelar"
@@ -511,70 +510,27 @@ const ModernMinutesSection = ({ minutes }: ModernMinutesSectionProps) => {
                 String(minute.id) === tourMinuteId ? tourMinuteCardRef : undefined
               }
             >
-              <div className={styles.main}>
-                <div className={styles.meta}>
-                  <Avatar
-                    className={styles.avatar}
-                    icon={<FileTextOutlined />}
-                    shape="circle"
-                    size={isMobile ? 48 : 56}
-                    style={{
-                      flex: `0 0 ${isMobile ? 48 : 56}px`,
-                      height: isMobile ? 48 : 56,
-                      width: isMobile ? 48 : 56,
-                    }}
-                  />
-                  <div className={styles.metaContent}>
-                    <span className={styles.title}>Minuta sacramental</span>
-                    {isMobile ? (
-                      <Flex vertical>
-                        <Text className={styles.description}>
-                          Dirige: {minute.leads}
-                        </Text>
-                        <Text className={styles.description}>
-                          Preside: {minute.presides}
-                        </Text>
-                      </Flex>
-                    ) : (
-                      <Text className={styles.description}>
-                        Dirige: {minute.leads} - Preside: {minute.presides}
-                      </Text>
-                    )}
+              <div className={styles.meta}>
+                <div className={styles.calendar} aria-hidden>
+                  <span>{minute.date.split("-")[0]}</span>
+                  {monthLabel(minute.date)}
+                </div>
+                <div className={styles.main}>
+                  <h2>Domingo {minute.date.replaceAll("-", "/")}</h2>
+                  <div className={styles.people}>
+                    <span>Dirige <strong>{minute.leads}</strong></span>
+                    <span>Preside <strong>{minute.presides}</strong></span>
                   </div>
                 </div>
-                {renderButtons(minute)}
-                {isMobile ? (
-                  <Flex
-                    align="center"
-                    justify="center"
-                    style={{
-                      width: "100%",
-                      marginTop: 10,
-                      textAlign: "center",
-                    }}
-                    vertical
-                  >
-                    <Text className={styles.minuteDate}>
-                      Domingo {minute.date}
-                    </Text>
-                    <Text className={styles.minuteAttendance}>
-                      Asistencia: {minute.attendance ?? "-"}
-                    </Text>
-                  </Flex>
-                ) : null}
+                <div className={styles.attendance}>
+                  Asistencia <strong>{minute.attendance ?? "—"}</strong>
+                </div>
               </div>
-              {!isMobile ? (
-                <Card className={styles.minuteInfoCard}>
-                  <Text className={styles.minuteDate}>Domingo {minute.date}</Text>
-                  <Text className={styles.minuteAttendance}>
-                    Asistencia: {minute.attendance ?? "-"}
-                  </Text>
-                </Card>
-              ) : null}
+              {renderButtons(minute)}
             </article>
           ))
         ) : (
-          <Empty className={styles.empty} description="No hay minutas" />
+          <Empty className={styles.empty} description="Todavía no hay minutas. Usá Crear minuta para preparar la primera." />
         )}
       </section>
     </>

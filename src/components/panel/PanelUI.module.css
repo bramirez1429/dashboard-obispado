@@ -28,7 +28,7 @@
   outline-offset: 2px;
 }
 .panel :is(button, a, input, select, textarea, [tabindex]) { scroll-margin-top: 96px; }
-.panel :global(.ant-btn-primary:not(.ant-btn-dangerous)) {
+.panel :global(.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled)) {
   background: var(--accent);
   border-color: transparent;
   box-shadow: none;
@@ -93,6 +93,10 @@
 .panel :global(.calendar-page-card .ant-typography:first-child) { letter-spacing: -.035em; }
 .panel :global(.page-stack > .calendar-page-card) { border-radius: 18px; }
 .panel :global(.simple-calendar-day) { border-radius: 12px; }
+.panel :global(.panel-edit-minute .ant-card-small > .ant-card-head) { min-height: 54px; padding-inline: 22px; }
+.panel :global(.panel-edit-minute .ant-card-small .ant-card-head-title) { font-size: 17px; }
+.panel :global(.panel-edit-minute .ant-card-small > .ant-card-body) { padding: 22px; }
+.panel :global(.panel-edit-minute .ant-card-small) { border-radius: 16px; }
 .heading, .headingText, .actions { display: flex; align-items: center; }
 .heading { justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
 .headingText { min-width: 0; gap: 14px; }
@@ -121,6 +125,7 @@
 .headingText p { color: var(--muted); margin: 5px 0 0; font-size: 14px; line-height: 1.55; }
 .actions { gap: 10px; flex-wrap: wrap; }
 @media screen and (max-width: 760px) {
+  .panel :global(.panel-edit-minute .ant-card-small > .ant-card-body),
   .panel :global(.form-card > .ant-card-body),
   .panel :global(.table-card > .ant-card-body),
   .panel :global(.live-message-preview > .ant-card-body) { padding: 18px 16px; }
