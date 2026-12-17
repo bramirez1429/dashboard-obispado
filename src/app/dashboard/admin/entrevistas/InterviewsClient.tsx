@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/panel/PageHeading";
+
 import { useEffect, useState } from "react";
 import {
   DeleteOutlined,
@@ -29,7 +31,6 @@ import {
 } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
-import BackCircleButton from "@/components/common/BackCircleButton";
 import { supabase } from "@/lib/supabase/client";
 
 type Interview = {
@@ -283,45 +284,22 @@ export default function InterviewsClient() {
 
   return (
     <div className="page-stack">
-      <Card className="table-card">
-        <Flex
-          align="start"
-          gap={16}
-          justify="space-between"
-          style={{ marginBottom: 20 }}
-          wrap
-        >
-          <Space align="start">
-            <BackCircleButton href="/dashboard" />
-            <div>
-              <Typography.Title level={2} style={{ margin: 0 }}>
-                Entrevistas
-              </Typography.Title>
-              <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                Administra entrevistas y llamamientos.
-              </Typography.Paragraph>
-            </div>
-          </Space>
-          <Button
-            icon={<PlusOutlined />}
-            size="large"
-            type="primary"
-            onClick={openCreateModal}
-          >
-            Nueva entrevista
-          </Button>
-        </Flex>
-
+      <PageHeading title="Entrevistas" hint="Revisá los llamamientos y sus fechas de sostenimiento." back="/dashboard">
+        <Button icon={<PlusOutlined />} size="large" type="primary" onClick={openCreateModal}>
+          Nueva entrevista
+        </Button>
+      </PageHeading>
+      <div>
         {interviews.length ? (
           <Row gutter={[16, 16]}>
             {interviews.map((interview) => (
               <Col key={interview.id} xs={24} md={12} xl={8}>
                 <Card
                   loading={isLoading}
-                  title={`ID ${interview.id}`}
+                  title={<span title={interview.person_name || undefined}>{interview.person_name || "Sin nombre"}</span>}
                   extra={
                     <Tag color={interview.accepted_calling ? "success" : "default"}>
-                      {interview.accepted_calling ? "Si" : "No"}
+                      {interview.accepted_calling ? "Aceptó" : "Sin aceptar"}
                     </Tag>
                   }
                 >
@@ -336,15 +314,15 @@ export default function InterviewsClient() {
                     </div>
                     <div>
                       <Typography.Text type="secondary">
-                        Persona a entrevistar
+                        N.º de entrevista
                       </Typography.Text>
                       <Typography.Paragraph strong style={{ marginBottom: 0 }}>
-                        {interview.person_name || "-"}
+                        {interview.id}
                       </Typography.Paragraph>
                     </div>
                     <div>
                       <Typography.Text type="secondary">
-                        Quien entrevista
+                        Quién entrevista
                       </Typography.Text>
                       <Typography.Paragraph style={{ marginBottom: 0 }}>
                         {interview.interviewer_name || "-"}
@@ -364,12 +342,12 @@ export default function InterviewsClient() {
                     </div>
                     <div>
                       <Typography.Text type="secondary">
-                        Acepto llamamiento
+                        Aceptó el llamamiento
                       </Typography.Text>
                       <div>
                         <Switch
                           checked={Boolean(interview.accepted_calling)}
-                          checkedChildren="Si"
+                          checkedChildren="Sí"
                           loading={updatingAcceptedInterviewId === interview.id}
                           unCheckedChildren="No"
                           onChange={(checked) =>
@@ -415,7 +393,7 @@ export default function InterviewsClient() {
             }
           />
         )}
-      </Card>
+      </div>
 
       <Modal
         title={editingInterviewId ? "Editar entrevista" : "Nueva entrevista"}
@@ -445,7 +423,7 @@ export default function InterviewsClient() {
             <Input />
           </Form.Item>
           <Form.Item
-            label="Quien entrevista"
+            label="Quién entrevista"
             name="interviewer_name"
             rules={[{ required: true, message: "Ingresa quien entrevista" }]}
           >

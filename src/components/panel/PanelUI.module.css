@@ -1,0 +1,205 @@
+.panel {
+  --canvas: #f5f7fb;
+  --edge: #e2e8f2;
+  --ink: #172644;
+  --muted: #586882;
+  --accent: #365bd8;
+  --border: var(--edge);
+  --primary: var(--accent);
+  --church-blue: var(--accent);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #152747;
+  line-height: 1;
+  letter-spacing: -.05em;
+  font-size: 22px;
+  font-weight: 800;
+}
+.brand svg { flex: none; }
+.panel :is(a, button):focus-visible, .brand:focus-visible {
+  outline: 3px solid #527ae8;
+  outline-offset: 2px;
+}
+.panel :is(button, a, input, select, textarea, [tabindex]) { scroll-margin-top: 96px; }
+.panel :global(.ant-btn-primary:not(.ant-btn-dangerous)) {
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+.panel :global(.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover) {
+  background: #294bbe !important;
+  border-color: transparent !important;
+}
+.panel :global(.ant-btn-primary:disabled) {
+  color: #768299;
+  background: #e9edf4;
+}
+.panel :global(.ant-btn:not(.ant-btn-circle):not(.ant-btn-round)) { border-radius: 11px; }
+.panel :global(.ant-card-bordered) { border-color: var(--edge); }
+.panel :global(.ant-card-head-title) { letter-spacing: -.025em; }
+.panel :global(.ant-form-item-label > label) { font-weight: 700; }
+.panel :global(.ant-form-vertical .ant-form-item-label) { padding-bottom: 7px; }
+.panel :global(.ant-form-item-explain-error) { font-size: 13px; margin-top: 4px; }
+.panel :global(.ant-table-thead > tr > th) {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+.panel :global(.ant-table-tbody > tr > td) { font-size: 14px; }
+.panel :global(.ant-tag) { font-weight: 600; }
+.panel :global(.ant-table-content) { scrollbar-width: thin; }
+.panel :global(.table-card > .ant-card-body) { padding: 20px; }
+.panel :global(.panel-table .ant-table-container) { border-radius: 12px; overflow: clip; }
+.panel :global(.panel-table .ant-table-tbody .ant-tag) { font-size: 13px; padding: 3px 9px; }
+.panel :global(.panel-table .ant-table-cell .ant-btn-sm) { min-width: 34px; }
+.panel :global(.page-stack), .panel :global(.minute-page) { min-width: 0; }
+.panel :global(.panel-form-page) {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+.panel :global(.form-card > .ant-card-body) { padding: 28px; }
+.panel :global(.panel-form-section) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+.panel :global(.panel-form-section h2) {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+.panel :global(.panel-form-section + .panel-form-section),
+.panel :global(.panel-form-actions) {
+  border-top: 1px solid var(--edge);
+  padding-top: 22px;
+  margin-top: 6px;
+}
+.panel :global(.panel-form-section h2), .panel :global(.panel-wide) { grid-column: 1 / -1; }
+.panel :global(.panel-form-actions) { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
+.panel :global(.panel-filters) { flex-wrap: wrap; }
+.panel :global(.live-message-preview) { background: #fff; }
+.panel :global(.live-preview-list) { display: grid; gap: 10px; }
+.panel :global(.live-preview-list .ant-typography) { margin: 0; overflow-wrap: anywhere; }
+.panel :global(.live-message-final) { background: #f4f7ff; border: none; color: #273d6a; overflow-wrap: anywhere; }
+.panel :global(.calendar-page-card .ant-typography:first-child) { letter-spacing: -.035em; }
+.panel :global(.page-stack > .calendar-page-card) { border-radius: 18px; }
+.panel :global(.simple-calendar-day) { border-radius: 12px; }
+.heading, .headingText, .actions { display: flex; align-items: center; }
+.heading { justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
+.headingText { min-width: 0; gap: 14px; }
+.headingText a {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: white;
+  color: #43587b;
+}
+.headingText a:hover { color: var(--accent); border-color: #a5b8f4; }
+.headingText svg { transform: rotate(180deg); }
+.headingText h1 {
+  color: var(--ink);
+  font-size: clamp(25px, 2.3vw, 32px);
+  letter-spacing: -.04em;
+  line-height: 1.2;
+  font-weight: 800;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.headingText p { color: var(--muted); margin: 5px 0 0; font-size: 14px; line-height: 1.55; }
+.actions { gap: 10px; flex-wrap: wrap; }
+@media screen and (max-width: 760px) {
+  .panel :global(.form-card > .ant-card-body),
+  .panel :global(.table-card > .ant-card-body),
+  .panel :global(.live-message-preview > .ant-card-body) { padding: 18px 16px; }
+  .panel :global(.ant-card-head) { padding-inline: 16px; }
+  .panel :global(.page-stack) { gap: 16px; }
+  .panel :global(.panel-form-section) { grid-template-columns: minmax(0, 1fr); }
+  .panel :global(.panel-form-section h2) { font-size: 17px; margin-bottom: 16px; }
+  .panel :global(.ant-form :is(input, textarea, .ant-select-search-input)) { font-size: 16px; }
+  .panel :global(.ant-form :is(.ant-picker, .ant-input-number, .ant-input-outlined, .ant-select-outlined)) { min-height: 44px; }
+  .panel :global(.ant-form .ant-input-affix-wrapper > input) { min-height: 0; }
+  .panel :global(.panel-form-actions) { flex-wrap: wrap-reverse; }
+  .panel :global(.panel-form-actions > *) { flex: 1 1 auto; }
+  .actions { width: 100%; }
+  .actions > * { flex: 1 1 auto; }
+  .headingText { align-items: flex-start; gap: 10px; }
+  .headingText h1 { font-size: 24px; }
+  .panel :global(.panel-filters .ant-segmented) { width: 100%; overflow-x: auto; }
+  .panel :global(.panel-filters .ant-segmented-item-label) { font-size: 13px; padding-inline: 7px; }
+  .panel :global(.panel-table.ant-table-wrapper) { border: 0; overflow: visible; }
+  .panel :global(.panel-table .ant-table-content > table) {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: block;
+  }
+  .panel :global(.panel-table .ant-table-content > table > colgroup),
+  .panel :global(.panel-table .ant-table-measure-row) { display: none; }
+  .panel :global(.panel-table .ant-table-thead) {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+  }
+  .panel :global(.panel-table .ant-table-tbody) { display: block; }
+  .panel :global(.panel-table .ant-table-tbody > tr.ant-table-row) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 0;
+    min-width: 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  .panel :global(.panel-table .ant-table-tbody > tr:first-child) { padding-top: 0; }
+  .panel :global(.panel-table .ant-table-tbody > tr:last-child) { border-bottom: none; padding-bottom: 0; }
+  .panel :global(.panel-table .ant-table-tbody > tr > td[data-caption]) {
+    display: flex;
+    position: static !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 2px;
+    text-align: right;
+    border: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    background: white;
+    box-shadow: none;
+  }
+  .panel :global(.panel-table .ant-table-tbody > tr > td.panel-row-heading) {
+    order: -1;
+    text-align: left;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 800;
+    padding-block: 10px;
+  }
+  .panel :global(.panel-row-field[data-caption]::before) {
+    content: attr(data-caption);
+    display: block;
+    flex: none;
+    position: static;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .panel :global(.panel-table .ant-table-cell::after) { display: none; }
+  .panel :global(.panel-table .ant-form-item) { flex: 1; min-width: 0; text-align: left; }
+  .panel :global(.panel-table .ant-table-cell .ant-btn-sm) { min-width: 40px; min-height: 40px; }
+  .panel :global(.panel-table .ant-table-cell .ant-tag) { margin: 0; }
+  .panel :global(.panel-table td:has(.ant-form-item)) { flex-wrap: wrap; }
+  .panel :global(.panel-table td .ant-form-item) { flex-basis: 166px; }
+}
+@media print {
+  .panel { background: white; color: black; }
+}

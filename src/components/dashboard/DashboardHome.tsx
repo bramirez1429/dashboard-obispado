@@ -1,17 +1,14 @@
 "use client";
 
-import {
-  ClockCircleOutlined,
-  FileTextOutlined,
-  PlusOutlined,
-  ReadOutlined,
-} from "@ant-design/icons";
-import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from "antd";
-import Title from "antd/es/typography/Title";
-import Paragraph from "antd/es/typography/Paragraph";
+import { useState } from "react";
+import { Modal } from "antd";
 import Image from "next/image";
+import Link from "next/link";
+import { Icon, type IconName } from "@/components/panel/Icon";
+import { initials } from "@/components/panel/PanelUI";
 import { getDashboardSpeechSummary } from "@/lib/dashboard-summary";
 import { normalizeSpeechStatus } from "@/lib/speeches";
+import styles from "./DashboardHome.module.css";
 
 type DashboardHomeSummary = {
   minute?: {
@@ -41,166 +38,126 @@ const defaultDashboardSummary: Required<DashboardHomeSummary> = {
   },
 };
 
+const shortcuts: { title: string; href: string; icon: IconName }[] = [
+  { title: "Nuevo discurso", href: "/dashboard/discursos/nuevo", icon: "add" },
+  { title: "Ver tareas", href: "/dashboard/tareas", icon: "task" },
+  { title: "Reunión pública", href: "/reunion-sacramental", icon: "external" },
+];
+
+function sundayLabel(input: string) {
+  const [day, month, year] = input.split("/").map(Number);
+  if (!day || !month || !year) return input;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const formatted = date.toLocaleDateString("es-AR", {
+    weekday: "long", day: "numeric", month: "long", timeZone: "UTC",
+  });
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1).replace(",", "");
+}
+
 export function DashboardHome({
   fullName,
-  calling,
+  today,
   summary,
 }: {
   fullName: string;
-  calling?: string;
+  today: string;
   summary?: DashboardHomeSummary;
 }) {
-  const safeSummary = {
-    minute: summary?.minute ?? defaultDashboardSummary.minute,
-    speeches: {
-      sunday: summary?.speeches?.sunday ?? defaultDashboardSummary.speeches.sunday,
-      items: summary?.speeches?.items ?? defaultDashboardSummary.speeches.items,
-    },
-  };
-  const assignedSpeeches = safeSummary.speeches.items.map((speech) => ({
-    ...speech,
-    status: normalizeSpeechStatus(speech.status),
-  }));
-  const speechSummary = getDashboardSpeechSummary(assignedSpeeches);
-
-  const cards = [
-    {
-      title: "Reunión sacramental",
-      href: "/reunion-sacramental",
-      icon: null,
-      content: (
-        <Flex vertical align="center" gap={12}>
-          <Image
-            src="/images/qr-sacramental.jpeg"
-            alt="QR reunión sacramental"
-            width={160}
-            height={160}
-            style={{ objectFit: "contain" }}
-          />
-          <Typography.Text type="secondary" style={{ textAlign: "center" }}>
-            Escaneá para ver la reunión sacramental.
-          </Typography.Text>
-        </Flex>
-      ),
-    },
-    {
-      title: "Minuta sacramental",
-      href: "/dashboard/minuta",
-      icon: <FileTextOutlined />,
-      content: (
-        <>
-          <Title level={4} style={{ margin: 0 }}>
-            {safeSummary.minute.status}
-          </Title>
-          <Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
-            Domingo: {safeSummary.minute.sunday}
-          </Paragraph>
-        </>
-      ),
-    },
-    {
-      title: "Discursos asignados",
-      href: "/dashboard/discursos",
-      icon: <ReadOutlined />,
-      content: (
-        <>
-          <Paragraph type="secondary" style={{ marginBottom: 12 }}>
-            Domingo: {safeSummary.speeches.sunday}
-          </Paragraph>
-          {assignedSpeeches.length ? (
-            <Space orientation="vertical" size={8} style={{ width: "100%" }}>
-              <div className="dashboard-speech-summary">
-                <span>Total: {speechSummary.total} discursos</span>
-                <span>
-                  Compartidos:{" "}
-                  <Tag color="success" style={{ marginInlineEnd: 0 }}>
-                    {speechSummary.shared}
-                  </Tag>
-                </span>
-                <span>
-                  Pendientes:{" "}
-                  <Tag color="warning" style={{ marginInlineEnd: 0 }}>
-                    {speechSummary.pending}
-                  </Tag>
-                </span>
-              </div>
-            </Space>
-          ) : (
-            <Empty description="Vacío" image={Empty.PRESENTED_IMAGE_SIMPLE} />
-          )}
-        </>
-      ),
-    },
-    {
-      title: "Mensajes temporales",
-      href: "/dashboard/discursos/nuevo",
-      icon: <ClockCircleOutlined />,
-      content: (
-        <Title level={4} style={{ margin: 0 }}>
-          Trabajando
-        </Title>
-      ),
-    },
-  ];
+  const [showCode, setShowCode] = useState(false);
+  const minute = summary?.minute ?? defaultDashboardSummary.minute;
+  const speeches = summary?.speeches ?? defaultDashboardSummary.speeches;
+  const { shared, pending, total } = getDashboardSpeechSummary(speeches.items);
+  const ready = minute.status === "Minuta completa";
+  const name = fullName.trim().split(/\s+/)[0];
 
   return (
-    <div className="page-stack">
-      <Card className="welcome-card">
-        <div className="welcome-content">
-          <div>
-            <Title level={2} style={{ margin: 0 }}>
-              {fullName}
-            </Title>
-            <Paragraph
-              type="secondary"
-              style={{ maxWidth: 720, marginBottom: 0 }}
-            >
-              {calling}
-            </Paragraph>
-          </div>
-          <Space className="welcome-actions" orientation="horizontal">
-            <Button
-              type="primary"
-              size="large"
-              href="/dashboard/minuta"
-              icon={<FileTextOutlined />}
-            >
-              Completar minuta
-            </Button>
-            <Button
-              size="large"
-              href="/dashboard/discursos/nuevo"
-              icon={<PlusOutlined />}
-            >
-              Nuevo discurso
-            </Button>
-          </Space>
-        </div>
-      </Card>
+    <main className={styles.home}>
+      <div className={styles.greeting}>
+        <h1>{name && name !== "Usuario" ? `Hola, ${name}` : "Bienvenido"}</h1>
+        <span><Icon name="calendar" size={18} />{today}</span>
+      </div>
 
-      <Row gutter={[18, 18]}>
-        {cards.map((item) => (
-          <Col xs={24} md={8} key={item.title}>
-            <Card
-              className="dashboard-stat-card"
-              title={item.title}
-              extra={
-                <Button type="link" href={item.href}>
-                  Abrir
-                </Button>
-              }
-              style={{ height: "100%" }}
-            >
-              {item.icon ? (
-                <div className="dashboard-card-icon dashboard-card-icon-blue">
-                  {item.icon}
-                </div>
-              ) : null}
-              <div className="dashboard-card-content">{item.content}</div>
-            </Card>
-          </Col>
-        ))}
-      </Row>
-    </div>
+      <section className={styles.meeting} aria-labelledby="reunion">
+        <div className={styles.landscape} aria-hidden />
+        <div className={styles.copy}>
+          <p className={styles.eyebrow}>Reunión sacramental</p>
+          <h2 id="reunion">{sundayLabel(minute.sunday)}</h2>
+          <p className={ready ? styles.ready : styles.pending}>
+            <Icon name={ready ? "done" : "time"} size={18} />{minute.status}
+          </p>
+          <div className={styles.actions}>
+            <Link href="/dashboard/minuta" className={styles.primary} prefetch={false}>
+              <Icon name="document" size={18} />
+              {ready ? "Ver minuta" : "Completar minuta"}
+            </Link>
+            <button type="button" aria-haspopup="dialog" onClick={() => setShowCode(true)}>
+              <Icon name="qr" size={18} />Ver QR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className={styles.columns}>
+        <section className={styles.card} aria-labelledby="discursos">
+          <div className={styles.heading}>
+            <h2 id="discursos">Discursos</h2>
+            <Link href="/dashboard/discursos" prefetch={false}>Ver todos <Icon name="arrow" size={17} /></Link>
+          </div>
+          <p className={styles.sunday}>{sundayLabel(speeches.sunday)}</p>
+          {total > 0 ? (
+            <>
+              <div className={styles.summary}>
+                <strong>{total} en total</strong>
+                <span>{shared} {shared === 1 ? "compartido" : "compartidos"}</span>
+                <span>{pending} {pending === 1 ? "pendiente" : "pendientes"}</span>
+              </div>
+              <ul className={styles.speakers}>
+                {speeches.items.slice(0, 3).map((item) => {
+                  const isShared = normalizeSpeechStatus(item.status) === "shared";
+                  return (
+                    <li key={item.id}>
+                      <span className={styles.monogram} aria-hidden>{initials(item.name)}</span>
+                      <div>
+                        <strong>{item.name}</strong>
+                        <p>{item.speech}{item.time ? ` · ${item.time} min` : ""}</p>
+                      </div>
+                      <span className={isShared ? styles.shared : styles.waiting}>
+                        {isShared ? "Compartido" : "Pendiente"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : (
+            <div className={styles.empty}>
+              <Icon name="book" size={32}/>
+              <p>Todavía no hay discursos asignados para este domingo.</p>
+            </div>
+          )}
+        </section>
+        <section className={styles.card} aria-labelledby="accesos">
+          <h2 id="accesos">Accesos rápidos</h2>
+          <div className={styles.shortcuts}>
+            {shortcuts.map(({ title, href, icon }) => (
+              <Link href={href} key={href} prefetch={false}>
+                <span><Icon name={icon} size={20} /></span>
+                {title}
+                <Icon name="next" size={16} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+      <Modal title="Reunión sacramental" open={showCode} footer={null} centered
+        onCancel={() => setShowCode(false)} width={390} destroyOnHidden>
+        <div className={styles.code}>
+          <Image src="/images/qr-sacramental.jpeg" alt="QR de la reunión sacramental"
+            width={244} height={244} style={{ maxWidth: "100%", height: "auto" }}/>
+          <p>Escaneá el código con la cámara del celular para abrir la reunión.</p>
+          <Link href="/reunion-sacramental" prefetch={false}>Abrir reunión <Icon name="external" size={17}/></Link>
+        </div>
+      </Modal>
+    </main>
   );
 }

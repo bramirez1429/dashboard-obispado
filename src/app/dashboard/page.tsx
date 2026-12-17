@@ -123,5 +123,12 @@ export default async function DashboardPage() {
     "Usuario";
   const summary = await getDashboardSummary();
 
-  return <DashboardHome fullName={fullName} summary={summary} />;
+  const today = new Intl.DateTimeFormat("es-AR", {
+    timeZone: ARGENTINA_TIME_ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+
+  return <DashboardHome fullName={fullName} today={today.charAt(0).toUpperCase() + today.slice(1)} summary={summary} />;
 }

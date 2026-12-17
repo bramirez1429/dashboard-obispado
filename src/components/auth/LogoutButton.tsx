@@ -1,28 +1,21 @@
 "use client";
 
-import { Button, Tooltip } from "antd";
-import { PoweroffOutlined } from "@ant-design/icons";
 import { signOut } from "next-auth/react";
+import { Icon } from "@/components/panel/Icon";
 
-const LogoutButton = () => {
-  const handleLogout = async () => {
-    await signOut({
-      callbackUrl: "/login",
-    });
-  };
-
+export default function LogoutButton({
+  compact = false,
+  className,
+}: {
+  compact?: boolean;
+  className?: string;
+}) {
   return (
-    <Tooltip title="Cerrar sesión" placement="bottom">
-      <Button
-        className="no-print"
-        type="text"
-        shape="circle"
-        icon={<PoweroffOutlined />}
-        onClick={handleLogout}
-        aria-label="Cerrar sesión"
-      />
-    </Tooltip>
+    <button type="button" className={className} aria-label="Cerrar sesión"
+      title={compact ? "Cerrar sesión" : undefined}
+      onClick={() => void signOut({ callbackUrl: "/login" })}>
+      <Icon name="exit" />
+      {!compact && "Cerrar sesión"}
+    </button>
   );
-};
-
-export default LogoutButton;
+}

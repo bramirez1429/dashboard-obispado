@@ -1,7 +1,8 @@
 "use client";
 
+import { labelCells, PageHeading } from "@/components/panel/PageHeading";
+
 import {
-  ArrowLeftOutlined,
   CopyOutlined,
   DeleteOutlined,
   EditOutlined,
@@ -23,8 +24,6 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Title from "antd/es/typography/Title";
-import Paragraph from "antd/es/typography/Paragraph";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { getSpeechStatusLabel } from "@/lib/speeches";
@@ -218,7 +217,7 @@ export default function DiscursosPage() {
 
   const columns: ColumnsType<MessageRow> = [
     {
-      title: "N° discurso",
+      title: "N.º",
       dataIndex: "id",
       key: "id",
     },
@@ -228,7 +227,7 @@ export default function DiscursosPage() {
       key: "share",
       render: (id: string) => (
         <Button
-          aria-label="Copiar link"
+          aria-label="Copiar enlace"
           icon={<CopyOutlined />}
           size="small"
           onClick={() => handleCopyPublicLink(id)}
@@ -236,7 +235,7 @@ export default function DiscursosPage() {
       ),
     },
     {
-      title: "Fecha de discurso",
+      title: "Fecha",
       dataIndex: "date",
       key: "date",
       render: (date: string | null) => formatDate(date),
@@ -248,7 +247,7 @@ export default function DiscursosPage() {
       render: (name: string | null) => name?.trim() || "Sin completar",
     },
     {
-      title: "Tiempo asignado",
+      title: "Duración",
       dataIndex: "time",
       key: "time",
       render: (time: number | null) =>
@@ -293,6 +292,7 @@ export default function DiscursosPage() {
         return (
           <Space size={6}>
             <Checkbox
+              aria-label="Discursó"
               checked={Boolean(didSpeak)}
               disabled={isUpdating}
               onChange={(event) =>
@@ -305,7 +305,7 @@ export default function DiscursosPage() {
       },
     },
     {
-      title: "Link",
+      title: "Enlace",
       dataIndex: "id",
       key: "link",
       render: (id: string) => (
@@ -320,6 +320,7 @@ export default function DiscursosPage() {
       key: "accepted_discourse",
       render: (accepted: boolean | null, record) => (
         <Switch
+          aria-label="Aceptó el discurso"
           checked={Boolean(accepted)}
           checkedChildren="Sí"
           unCheckedChildren="No"
@@ -356,50 +357,22 @@ export default function DiscursosPage() {
 
   return (
     <div className="page-stack">
+      <PageHeading title="Discursos" hint="Revisá las asignaciones y compartí cada mensaje." back="/dashboard">
+        <Button size="large" href="/dashboard/discursos/posibles-discursantes">
+          Posibles discursantes
+        </Button>
+        <Button type="primary" size="large" href="/dashboard/discursos/nuevo" icon={<PlusOutlined />}>
+          Nuevo discurso
+        </Button>
+      </PageHeading>
       <Card className="table-card">
-        <Space className="section-toolbar" orientation="horizontal">
-          <Space align="start">
-            <Link href="/dashboard" prefetch={false}>
-              <Button
-                aria-label="Volver"
-                icon={<ArrowLeftOutlined />}
-                shape="circle"
-              />
-            </Link>
-            <div>
-              <Title level={2} style={{ margin: 0 }}>
-                Discursos
-              </Title>
-              <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                Seguimiento de mensajes asignados y enlaces públicos.
-              </Paragraph>
-            </div>
-          </Space>
-          <Space wrap>
-            <Button
-              size="large"
-              href="/dashboard/discursos/posibles-discursantes"
-            >
-              Posibles discursantes
-            </Button>
-            <Button
-              type="primary"
-              size="large"
-              href="/dashboard/discursos/nuevo"
-              icon={<PlusOutlined />}
-            >
-              Nuevo mensaje
-            </Button>
-          </Space>
-        </Space>
-
         <Table
-          className="messages-table"
+          className="messages-table panel-table"
           rowKey="id"
-          columns={columns}
+          columns={labelCells(columns, "name")}
           dataSource={speeches}
           loading={isLoading}
-          locale={{ emptyText: <Empty description="Vacío" /> }}
+          locale={{ emptyText: <Empty description="Todavía no hay discursos asignados" /> }}
           pagination={false}
           scroll={{ x: 980 }}
         />

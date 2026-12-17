@@ -1,9 +1,12 @@
 "use client";
 
-import { Alert, Button, Card, Form, Input, Typography, message } from "antd";
+import { Alert, Button, Form, Input, message } from "antd";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Brand, PanelUI } from "@/components/panel/PanelUI";
+import { Icon } from "@/components/panel/Icon";
+import styles from "./Login.module.css";
 
 type LoginValues = {
   identifier: string;
@@ -46,68 +49,43 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="login-page">
-      <Card className="login-card">
-        <section className="login-form-panel" aria-label="Formulario de inicio de sesion">
-          <div className="login-form-box">
-        <Typography.Title className="login-title" level={2} style={{ marginTop: 0 }}>
-          Iniciar sesión
-        </Typography.Title>
-
-        <Typography.Paragraph className="login-subtitle" type="secondary">
-          Ingrese con el usuario asignado
-        </Typography.Paragraph>
-
-        <Form<LoginValues> layout="vertical" onFinish={handleSubmit}>
-          <Form.Item
-            label="Usuario o teléfono"
-            name="identifier"
-            rules={[{ required: true, message: "Ingrese el usuario o teléfono" }]}
-          >
-            <Input
-              autoComplete="username"
-              className="login-input"
-              placeholder="Ej: consejero1 o 1161941121"
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Contraseña"
-            name="password"
-            rules={[{ required: true, message: "Ingrese la contraseña" }]}
-          >
-            <Input.Password
-              autoComplete="current-password"
-              className="login-input login-password-input"
-              placeholder="Ingrese su contraseña"
-            />
-          </Form.Item>
-
-          {serviceUnavailable && (
-            <Alert
-              type="warning"
-              showIcon
-              title="En este momento no podemos conectarnos al sistema."
-              description="Volvé a intentarlo en 15 minutos."
-              style={{ marginBottom: 16 }}
-            />
-          )}
-
-          <Button
-            className="login-submit-button"
-            type="primary"
-            htmlType="submit"
-            loading={isSubmitting}
-            block
-          >
-            Ingresar
-          </Button>
-        </Form>
-          </div>
-        </section>
-
-        <section className="login-image-panel" aria-label="Capitan Moroni" />
-      </Card>
-    </main>
+    <PanelUI>
+      <main className={styles.login}>
+        <div className={styles.scene} aria-hidden />
+        <div className={styles.content}>
+          <section className={styles.formBox} aria-labelledby="login-title">
+            <Brand />
+            <h1 id="login-title">Iniciar sesión</h1>
+            <p>Ingresá con tu usuario o teléfono.</p>
+            <Form<LoginValues> layout="vertical" onFinish={handleSubmit}
+              requiredMark={false} scrollToFirstError={{ focus: true }}>
+              <Form.Item label="Usuario o teléfono" name="identifier"
+                rules={[{ required: true, whitespace: true, message: "Ingresá tu usuario o teléfono" }]}>
+                <Input size="large" autoComplete="username" autoCapitalize="none" spellCheck={false}
+                  placeholder="Tu usuario o teléfono" prefix={<Icon name="user" />} />
+              </Form.Item>
+              <Form.Item label="Contraseña" name="password"
+                rules={[{ required: true, message: "Ingresá tu contraseña" }]}>
+                <Input.Password size="large" autoComplete="current-password"
+                  placeholder="Tu contraseña" prefix={<Icon name="lock" />} />
+              </Form.Item>
+              {serviceUnavailable && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  title="En este momento no podemos conectarnos al sistema."
+                  description="Volvé a intentarlo en 15 minutos."
+                  style={{ marginBottom: 16 }}
+                />
+              )}
+              <Button type="primary" htmlType="submit" size="large" block
+                icon={<Icon name="arrow" />} iconPlacement="end" loading={isSubmitting}>
+                Ingresar
+              </Button>
+            </Form>
+          </section>
+        </div>
+      </main>
+    </PanelUI>
   );
 }
