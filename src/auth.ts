@@ -1,9 +1,34 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const twelveHoursInSeconds = 12 * 60 * 60;
+
+class LoginUnavailable extends CredentialsSignin {
+  code = "service_unavailable";
+}
+
+async function findLoginUser(field: "username" | "phone", identifier: string) {
+  const { data, error, status } = await supabaseAdmin
+    .from("Users")
+    .select(
+      "id, user_uuid, name, lastname, callings, username, phone, password_hash, role, active"
+    )
+    .eq(field, identifier)
+    .maybeSingle();
+
+  if (error) {
+    console.error("No se pudo consultar el usuario para iniciar sesión", {
+      field,
+      status,
+      code: error.code,
+    });
+    throw new LoginUnavailable();
+  }
+
+  return data;
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
@@ -37,42 +62,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const userSelect =
-          "id, user_uuid, name, lastname, callings, username, phone, password_hash, role, active";
-
-        const { data: usernameUser, error: usernameError } = await supabaseAdmin
-          .from("Users")
-          .select(userSelect)
-          .eq("username", identifier)
-          .maybeSingle();
-
-        if (usernameError) {
-          console.log("LOGIN DEBUG", {
-            reason: "username_query_error",
-            error: usernameError.message,
-          });
-          return null;
-        }
-
-        let user = usernameUser;
-
-        if (!user) {
-          const { data: phoneUser, error: phoneError } = await supabaseAdmin
-            .from("Users")
-            .select(userSelect)
-            .eq("phone", identifier)
-            .maybeSingle();
-
-          if (phoneError) {
-            console.log("LOGIN DEBUG", {
-              reason: "phone_query_error",
-              error: phoneError.message,
-            });
-            return null;
-          }
-
-          user = phoneUser;
-        }
+        const user =
+          (await findLoginUser("username", identifier)) ??
+          (await findLoginUser("phone", identifier));
 
         if (!user) {
           console.log("LOGIN DEBUG", {

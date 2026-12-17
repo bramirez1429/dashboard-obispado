@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Form, Input, Typography, message } from "antd";
+import { Alert, Button, Card, Form, Input, Typography, message } from "antd";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,23 +13,36 @@ type LoginValues = {
 export default function LoginPage() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serviceUnavailable, setServiceUnavailable] = useState(false);
 
   const handleSubmit = async (values: LoginValues) => {
     setIsSubmitting(true);
+    setServiceUnavailable(false);
 
-    const result = await signIn("credentials", {
-      identifier: values.identifier,
-      password: values.password,
-      redirect: false,
-    });
+    try {
+      const result = await signIn("credentials", {
+        identifier: values.identifier,
+        password: values.password,
+        redirect: false,
+        redirectTo: "/dashboard",
+      });
 
-    if (result?.error) {
+      if (result?.error === "CredentialsSignin" && result.code === "credentials") {
+        message.error("Usuario o contraseña incorrectos");
+        return;
+      }
+
+      if (!result?.ok || result.error || !result.url) {
+        setServiceUnavailable(true);
+        return;
+      }
+
+      router.push("/dashboard");
+    } catch {
+      setServiceUnavailable(true);
+    } finally {
       setIsSubmitting(false);
-      message.error("Usuario o contraseña incorrectos");
-      return;
     }
-
-    router.push("/dashboard");
   };
 
   return (
@@ -69,6 +82,16 @@ export default function LoginPage() {
               placeholder="Ingrese su contraseña"
             />
           </Form.Item>
+
+          {serviceUnavailable && (
+            <Alert
+              type="warning"
+              showIcon
+              title="En este momento no podemos conectarnos al sistema."
+              description="Volvé a intentarlo en 15 minutos."
+              style={{ marginBottom: 16 }}
+            />
+          )}
 
           <Button
             className="login-submit-button"
