@@ -1,5 +1,7 @@
 "use client";
 
+import { labelCells, PageHeading } from "@/components/panel/PageHeading";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
@@ -19,7 +21,6 @@ import {
   message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import BackCircleButton from "@/components/common/BackCircleButton";
 import { supabase } from "@/lib/supabase/client";
 
 export type PossibleSpeaker = {
@@ -258,7 +259,7 @@ export default function PossibleSpeakersClient({
         ),
     },
     {
-      title: "Discurso",
+      title: "Discursó",
       dataIndex: "discourse",
       key: "discourse",
       render: (value: boolean | null, record) =>
@@ -351,36 +352,14 @@ export default function PossibleSpeakersClient({
 
   return (
     <div className="page-stack">
+      <PageHeading title="Posibles discursantes" hint="Buscá a una persona para asignarle un discurso." back="/dashboard/discursos">
+        <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
+          Agregar discursante
+        </Button>
+      </PageHeading>
       <Card className="table-card">
         <Flex
-          align="start"
-          gap={16}
-          justify="space-between"
-          style={{ marginBottom: 18 }}
-          wrap
-        >
-          <Flex align="start" gap={12}>
-            <BackCircleButton href="/dashboard/discursos" />
-            <div>
-              <Typography.Title level={2} style={{ margin: 0 }}>
-                Posibles discursantes
-              </Typography.Title>
-              <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                Administra hermanos o hermanas que podrían dar discurso.
-              </Typography.Paragraph>
-            </div>
-          </Flex>
-          <Button
-            type="primary"
-            size="large"
-            icon={<PlusOutlined />}
-            onClick={() => setIsModalOpen(true)}
-          >
-            Agregar discursante
-          </Button>
-        </Flex>
-
-        <Flex
+          className="panel-filters"
           align="center"
           gap={12}
           justify="start"
@@ -421,8 +400,9 @@ export default function PossibleSpeakersClient({
 
         <Form form={editForm} component={false}>
           <Table
+            className="panel-table"
             rowKey="id"
-            columns={columns}
+            columns={labelCells(columns, "first_name")}
             dataSource={filteredSpeakers}
             pagination={false}
             scroll={{ x: true }}

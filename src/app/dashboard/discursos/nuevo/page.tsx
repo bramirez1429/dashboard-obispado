@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { PageHeading } from "@/components/panel/PageHeading";
+
 import { Fragment, ReactNode, useState } from "react";
 import {
   Alert,
@@ -22,7 +23,6 @@ import {
 import dayjs from "dayjs";
 import "dayjs/locale/es";
 import type { Dayjs } from "dayjs";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getSpeechTreatment } from "@/lib/speeches";
 
@@ -112,7 +112,7 @@ function renderTextWithLinks(text: string) {
 function GuidanceBlock() {
   return (
     <div className="message-guidance-box">
-      <Title level={5}>Orientacion para preparar el mensaje</Title>
+      <Title level={5}>Orientación para preparar el mensaje</Title>
       <Paragraph>
         Para preparar su mensaje, le invitamos a utilizar recursos aprobados de la
         Iglesia, tales como:
@@ -289,7 +289,7 @@ export default function NewSpeechPage() {
     if (!response.ok || !result.success || !result.data?.id) {
       const errorMessage = result.error || "No se pudo guardar el mensaje";
       setSaveError(errorMessage);
-      message.error("No se pudo guardar el mensaje en Supabase");
+      message.error("No se pudo guardar el discurso. Volvé a intentarlo.");
       return;
     }
 
@@ -308,39 +308,19 @@ export default function NewSpeechPage() {
     if (!link) return;
 
     await navigator.clipboard.writeText(link);
-    message.success("Link copiado para compartir");
+    message.success("Enlace copiado para compartir");
   };
 
   return (
     <div className="page-stack">
-      <div className="page-heading">
-        <Flex justify="space-between" align="flex-start" gap={16} wrap>
-          <Space align="start">
-            <Link href="/dashboard/discursos" prefetch={false}>
-              <Button
-                aria-label="Volver"
-                icon={<ArrowLeftOutlined />}
-                shape="circle"
-              />
-            </Link>
-            <div>
-              <Title level={2} style={{ margin: 0 }}>
-                Nuevo mensaje
-              </Title>
-              <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                Prepara la informacion del discurso y revisa la vista previa antes de compartir.
-              </Paragraph>
-            </div>
-          </Space>
-        </Flex>
-      </div>
-
+      <PageHeading title="Nuevo discurso" back="/dashboard/discursos"
+        hint="Completá los datos para generar el enlace que vas a compartir." />
       <Row gutter={[22, 22]} align="top">
-        <Col xs={24} lg={10}>
+        <Col xs={24} lg={11}>
           <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
             <Card className="form-card" title="Datos del discurso">
               <Form layout="vertical">
-                <Form.Item label="Genero">
+                <Form.Item label="Género">
                   <Select
                     value={formValues.gender}
                     options={[
@@ -356,10 +336,10 @@ export default function NewSpeechPage() {
                   />
                 </Form.Item>
 
-                <Form.Item label="Nombre del hermano/a">
+                <Form.Item label="Nombre del discursante">
                   <Input
                     value={formValues.brotherName}
-                    placeholder="Ej. Juan Perez"
+                    placeholder="Ej. Juan Pérez"
                     onChange={(event) =>
                       updateFormValues((current) => ({
                         ...current,
@@ -439,16 +419,16 @@ export default function NewSpeechPage() {
                   />
                 ) : null}
 
-                <Button type="primary" loading={isSaving} onClick={handleGenerateMessage}>
+                <Button type="primary" size="large" block loading={isSaving} onClick={handleGenerateMessage}>
                   {hasGeneratedSpeeches
-                    ? "¿Queres generar otro discurso?"
-                    : "Generar nuevo discurso"}
+                    ? "Generar otro discurso"
+                    : "Generar discurso"}
                 </Button>
               </Form>
             </Card>
 
             {hasGeneratedSpeeches ? (
-              <Card title="Links generados">
+              <Card title="Enlaces generados">
                 <Space orientation="vertical" size="large" style={{ width: "100%" }}>
                   {generatedSpeeches.map((generatedSpeech, index) => (
                     <Space
@@ -458,7 +438,7 @@ export default function NewSpeechPage() {
                       style={{ width: "100%" }}
                     >
                       <Text strong>{`Discurso ${index + 1}`}</Text>
-                      <Text type="secondary">Link para compartir</Text>
+                      <Text type="secondary">Enlace para compartir</Text>
                       <Input value={generatedSpeech.link} readOnly />
                       <Flex gap={8} wrap>
                         <Button
@@ -484,11 +464,11 @@ export default function NewSpeechPage() {
         </Col>
 
         {isDesktop ? (
-          <Col xs={24} lg={14}>
+          <Col xs={24} lg={13}>
             <div className="preview-stack">
               {savedSpeech ? (
                 <PublicMessageCard
-                  title="Asi lo vera el hermano/a"
+                  title="Así se verá el mensaje"
                   name={savedSpeech.name}
                   gender={savedSpeech.gender || formValues.gender}
                   date={savedSpeech.date}
@@ -529,7 +509,7 @@ export default function NewSpeechPage() {
                     </div>
 
                     <div className="live-message-final">
-                      {currentTreatment} {messageName}, se le asigno un mensaje para el dia{" "}
+                      {currentTreatment} {messageName}, se le asignó un mensaje para el día{" "}
                       {messageDate} sobre el tema {messageTopic}. Tiempo asignado:{" "}
                       {messageTime}. Referencias: {messageReferences}.
                     </div>

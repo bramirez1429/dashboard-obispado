@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import BackCircleButton from "@/components/common/BackCircleButton";
+import { PageHeading } from "@/components/panel/PageHeading";
 import MinuteEditForms from "../../components/MinuteEditForms";
 import type { MeetingMinute } from "@/types/meeting-minute";
 
@@ -65,21 +65,8 @@ export default async function EditMinutePage({
   }
 
   return (
-    <main style={{ maxWidth: 980, margin: "0 auto", paddingBottom: 32 }}>
-      <BackCircleButton href="/dashboard/minuta" />
-      <div style={{ marginBottom: 12 }}>
-        <h1
-          style={{
-            margin: 0,
-            color: "#263746",
-            fontSize: 24,
-            lineHeight: 1.2,
-            letterSpacing: 0,
-          }}
-        >
-          Editar minuta
-        </h1>
-      </div>
+    <main className="page-stack panel-edit-minute" style={{ maxWidth: 980, margin: "0 auto" }}>
+      <PageHeading title="Editar minuta" hint="Guardá los cambios de cada sección antes de continuar." back="/dashboard/minuta" />
       <MinuteEditForms minute={minute} />
     </main>
   );

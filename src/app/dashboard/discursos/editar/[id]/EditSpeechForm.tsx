@@ -1,9 +1,8 @@
 "use client";
 
-import { ArrowLeftOutlined } from "@ant-design/icons";
-import { Button, Card, DatePicker, Form, Input, InputNumber, Select, Space, message } from "antd";
-import Title from "antd/es/typography/Title";
-import Link from "next/link";
+import { PageHeading } from "@/components/panel/PageHeading";
+
+import { Button, Card, DatePicker, Form, Input, InputNumber, Select, message } from "antd";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
@@ -108,74 +107,60 @@ export default function EditSpeechForm() {
   };
 
   return (
-    <div className="page-stack">
+    <div className="page-stack panel-form-page">
+      <PageHeading title="Editar discurso" back="/dashboard/discursos" />
       <Card className="form-card">
-        <Space align="start">
-          <Link href="/dashboard/discursos" prefetch={false}>
-            <Button
-              aria-label="Volver"
-              icon={<ArrowLeftOutlined />}
-              shape="circle"
-            />
-          </Link>
-          <Title level={3} style={{ marginTop: 0 }}>
-            Editar discurso
-          </Title>
-        </Space>
+        <Form form={form} layout="vertical" onFinish={handleSubmit} scrollToFirstError={{ focus: true }}>
+          <section className="panel-form-section" aria-label="Datos del discurso">
+            <Form.Item
+              label="Género"
+              name="gender"
+              rules={[{ required: true, message: "Seleccione un género" }]}
+            >
+              <Select options={genderOptions} />
+            </Form.Item>
 
-        <Form form={form} layout="vertical" onFinish={handleSubmit}>
-          <Form.Item
-            label="Género"
-            name="gender"
-            rules={[{ required: true, message: "Seleccione un género" }]}
-          >
-            <Select options={genderOptions} />
-          </Form.Item>
+            <Form.Item
+              label="Nombre del discursante"
+              name="name"
+              rules={[{ required: true, message: "Ingrese el nombre" }]}
+            >
+              <Input />
+            </Form.Item>
 
-          <Form.Item
-            label="Nombre del hermano/a"
-            name="name"
-            rules={[{ required: true, message: "Ingrese el nombre" }]}
-          >
-            <Input />
-          </Form.Item>
+            <Form.Item
+              label="Fecha del discurso"
+              name="date"
+              rules={[{ required: true, message: "Seleccione la fecha" }]}
+            >
+              <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
+            </Form.Item>
 
-          <Form.Item
-            label="Fecha del discurso"
-            name="date"
-            rules={[{ required: true, message: "Seleccione la fecha" }]}
-          >
-            <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
-          </Form.Item>
+            <Form.Item
+              label="Duración en minutos"
+              name="time"
+              rules={[{ required: true, message: "Ingrese el tiempo" }]}
+            >
+              <InputNumber min={1} precision={0} style={{ width: "100%" }} />
+            </Form.Item>
 
-          <Form.Item
-            label="Tema"
-            name="speech"
-            rules={[{ required: true, message: "Ingrese el tema" }]}
-          >
-            <Input />
-          </Form.Item>
+            <Form.Item className="panel-wide"
+              label="Tema"
+              name="speech"
+              rules={[{ required: true, message: "Ingrese el tema" }]}
+            >
+              <Input />
+            </Form.Item>
 
-          <Form.Item
-            label="Tiempo asignado"
-            name="time"
-            rules={[{ required: true, message: "Ingrese el tiempo" }]}
-          >
-            <InputNumber min={1} precision={0} style={{ width: "100%" }} />
-          </Form.Item>
+            <Form.Item className="panel-wide" label="Referencias" name="references">
+              <TextArea rows={3} />
+            </Form.Item>
 
-          <Form.Item label="Referencias" name="references">
-            <TextArea rows={3} />
-          </Form.Item>
-
-          <Space>
-            <Button type="primary" htmlType="submit" loading={isSaving}>
-              Guardar cambios
-            </Button>
-            <Link href="/dashboard/discursos" prefetch={false}>
-              <Button>Cancelar</Button>
-            </Link>
-          </Space>
+          </section>
+          <div className="panel-form-actions">
+            <Button href="/dashboard/discursos" disabled={isSaving}>Cancelar</Button>
+            <Button type="primary" htmlType="submit" loading={isSaving}>Guardar cambios</Button>
+          </div>
         </Form>
       </Card>
     </div>

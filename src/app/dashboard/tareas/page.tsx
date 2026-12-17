@@ -1,5 +1,7 @@
 "use client";
 
+import { labelCells, PageHeading } from "@/components/panel/PageHeading";
+
 import { useCallback, useEffect, useState } from "react";
 import type * as React from "react";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
@@ -20,8 +22,6 @@ import {
   message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import Title from "antd/es/typography/Title";
-import Paragraph from "antd/es/typography/Paragraph";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
 type TaskApiResponse<T> = {
@@ -389,7 +389,7 @@ export default function TareasPage() {
         ),
     },
     {
-      title: "Fecha de creación",
+      title: "Creación",
       dataIndex: "created_date",
       key: "created_date",
       render: (value: string | null, record) =>
@@ -406,7 +406,7 @@ export default function TareasPage() {
         ),
     },
     {
-      title: "Fecha de entrega",
+      title: "Entrega",
       dataIndex: "delivery_date",
       key: "delivery_date",
       render: (value: string | null, record) =>
@@ -489,32 +489,19 @@ export default function TareasPage() {
 
   return (
     <div className="page-stack">
+      <PageHeading title="Tareas" hint="Consultá responsables, fechas de entrega y tareas pendientes.">
+        {canWrite && (
+          <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
+            Nueva tarea
+          </Button>
+        )}
+      </PageHeading>
       <Card className="table-card">
-        <Space className="section-toolbar" orientation="horizontal">
-          <div>
-            <Title level={2} style={{ margin: 0 }}>
-              Seguimiento de tareas
-            </Title>
-            <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-              Gestioná tareas, responsables, fechas de entrega y estado.
-            </Paragraph>
-          </div>
-          {canWrite ? (
-            <Button
-              type="primary"
-              size="large"
-              icon={<PlusOutlined />}
-              onClick={() => setIsModalOpen(true)}
-            >
-              Nueva tarea
-            </Button>
-          ) : null}
-        </Space>
-
         <Form form={editForm} component={false}>
           <Table
+            className="panel-table"
             rowKey="id"
-            columns={canWrite ? columns : columns.filter((column) => column.key !== "actions")}
+            columns={labelCells(canWrite ? columns : columns.filter((column) => column.key !== "actions"), "task_name")}
             dataSource={tasks}
             loading={isLoading}
             pagination={{ pageSize: 10 }}
@@ -526,7 +513,7 @@ export default function TareasPage() {
       <Modal
         title="Nueva tarea"
         open={isModalOpen}
-        okText="Guardar"
+        okText="Guardar tarea"
         cancelText="Cancelar"
         confirmLoading={isSavingNewTask}
         onOk={() => newTaskForm.submit()}
@@ -545,7 +532,7 @@ export default function TareasPage() {
             name="task_name"
             rules={[{ required: true, message: "Ingresá la tarea" }]}
           >
-            <Input />
+            <Input placeholder="Ej. Preparar la agenda del domingo" />
           </Form.Item>
           <Form.Item
             label="Responsable"

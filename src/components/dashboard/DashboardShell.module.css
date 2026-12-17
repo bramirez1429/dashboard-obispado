@@ -1,0 +1,177 @@
+.shell {
+  --side: 248px;
+  --bar: 78px;
+  --gutter: clamp(24px, 3.2vw, 56px);
+  background: var(--canvas);
+  min-height: 100dvh;
+  padding: var(--bar) 0 0 var(--side);
+}
+
+.shell.compact { --side: 84px; }
+
+.sidebar, .topbar {
+  position: fixed;
+  top: 0;
+  z-index: 40;
+  background: white;
+}
+
+.sidebar {
+  left: 0;
+  bottom: 0;
+  width: var(--side);
+  border-right: 1px solid var(--edge);
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 18px;
+  background: white;
+}
+
+.brandRow, .navItem, .menuButton, .topbar, .person, .trail, .avatar {
+  display: flex;
+  align-items: center;
+}
+
+.brandRow {
+  min-height: 78px;
+  padding: 0 12px;
+  justify-content: space-between;
+}
+
+.brandRow a { display: flex; }
+.links {
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1;
+  padding: 28px 0;
+  scrollbar-width: thin;
+}
+
+.navItem, .menuButton {
+  background: none;
+  border: none;
+  font: inherit;
+  color: #52617b;
+  cursor: pointer;
+  border-radius: 11px;
+  transition: background-color .16s, color .16s;
+}
+
+.navItem {
+  gap: 14px;
+  padding: 0 15px;
+  width: 100%;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.navItem + .navItem { margin-top: 5px; }
+.navItem:hover, .menuButton:hover { background: #f0f4ff; color: #294fc6; }
+.navItem[aria-current="page"] { color: #244dcc; background: #ebf0ff; font-weight: 800; }
+.navItem[aria-current="page"] svg { stroke-width: 2.1; }
+.group {
+  padding: 0 15px;
+  margin: 36px 0 12px;
+  color: #697994;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .105em;
+}
+
+.signOut {
+  margin-top: auto;
+  border-top: 1px solid #e6ebf4;
+  padding: 15px 0 max(20px, env(safe-area-inset-bottom));
+}
+.rail { padding: 0 14px; }
+.rail .brandRow, .rail .navItem { padding: 0; justify-content: center; }
+.rail .group { margin: 20px 8px; border-top: 1px solid #e6ebf4; }
+
+.topbar {
+  left: var(--side);
+  right: 0;
+  height: var(--bar);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--edge);
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.trail {
+  gap: 12px;
+  font-size: 15px;
+  color: var(--muted);
+  min-width: 0;
+}
+.trail a:hover { color: var(--accent); }
+.trail strong { color: var(--ink); }
+.trail svg, .menuButton, .avatar { flex: none; }
+.menuButton { justify-content: center; height: 44px; width: 44px; margin-left: -10px; }
+.desktop { position: relative; margin-right: 17px; }
+.desktop::after {
+  position: absolute;
+  right: -10px;
+  content: "";
+  width: 1px;
+  height: 22px;
+  background: var(--edge);
+}
+
+.mobile { display: none; }
+.person { gap: 12px; min-width: 0; max-width: 44%; }
+.avatar {
+  justify-content: center;
+  border-radius: 50%;
+  height: 42px;
+  width: 42px;
+  font-size: 14px;
+  font-weight: 800;
+  background: #e7edff;
+  color: #3455c6;
+}
+.identity { min-width: 0; line-height: 1.45; }
+.identity strong, .identity span, .trail strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.identity strong { font-size: 14px; font-weight: 800; }
+.identity span { color: var(--muted); font-size: 13px; }
+.content {
+  margin: 0 auto;
+  max-width: calc(1216px + 2 * var(--gutter));
+  padding: 32px var(--gutter) 56px;
+  min-width: 0;
+}
+
+@media screen and (max-width: 1160px) {
+  .shell { --side: 216px; --gutter: 24px; }
+  .navigation { padding-inline: 12px; }
+}
+@media screen and (max-width: 960px) {
+  .shell, .shell.compact { --side: 0px; --bar: 66px; }
+  .sidebar, .desktop { display: none; }
+  .mobile { display: flex; }
+  .trail { gap: 9px; }
+  .content { padding-top: 24px; }
+  .links { padding-top: 12px; }
+}
+@media screen and (max-width: 620px) {
+  .shell { --gutter: 16px; --bar: 62px; }
+  .topbar { gap: 8px; }
+  .trail { gap: 5px; font-size: 14px; }
+  .identity { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .avatar { height: 36px; width: 36px; font-size: 13px; }
+  .content { padding-top: 20px; }
+}
+@media print {
+  .shell, .content { display: block; margin: 0; padding: 0; min-height: 0; max-width: none; background: white; }
+  .sidebar, .topbar { display: none; }
+}

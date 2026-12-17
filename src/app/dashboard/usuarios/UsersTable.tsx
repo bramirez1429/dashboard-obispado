@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading } from "@/components/panel/PageHeading";
+
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import {
   Button,
@@ -41,7 +43,7 @@ type DeleteResponse = {
 
 const roleLabels: Record<string, string> = {
   Admin: "Admin",
-  Bishopric: "Gestion",
+  Bishopric: "Gestión",
   Leader: "Colaborador",
   Viewer: "Lectura",
 };
@@ -167,29 +169,11 @@ export default function UsersTable() {
   ];
 
   return (
-    <main style={{ padding: isMobile ? 12 : 24 }}>
-      <Card>
-        <Flex
-          align={isMobile ? "stretch" : "start"}
-          vertical={isMobile}
-          gap={16}
-          style={{ width: "100%", justifyContent: "space-between", marginBottom: 16 }}
-        >
-          <div>
-            <Typography.Title level={3} style={{ marginTop: 0 }}>
-              Usuarios
-            </Typography.Title>
-            <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
-              Administrar usuarios internos del dashboard.
-            </Typography.Paragraph>
-          </div>
-          <Link href="/dashboard/usuarios/nuevo" prefetch={false}>
-            <Button type="primary" block={isMobile}>
-              Crear usuario
-            </Button>
-          </Link>
-        </Flex>
-
+    <main className="page-stack">
+      <PageHeading title="Usuarios" hint="Personas y roles de acceso al panel.">
+        <Button type="primary" href="/dashboard/usuarios/nuevo" size="large">Crear usuario</Button>
+      </PageHeading>
+      <Card className="table-card">
         {isMobile ? (
           <Flex vertical gap={12}>
             {isLoading ? (

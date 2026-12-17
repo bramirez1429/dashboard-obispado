@@ -1,49 +1,17 @@
 "use client";
 
-import { Card, Col, Row, Skeleton, Space } from "antd";
+import { Card, Skeleton } from "antd";
 
 export default function DashboardLoading() {
   return (
-    <div className="page-stack">
-      <Card className="welcome-card">
-        <div className="welcome-content">
-          <Space orientation="vertical" size="small" style={{ width: "100%" }}>
-            <Skeleton.Input active size="large" style={{ width: 260 }} />
-            <Skeleton.Input active style={{ width: 420, maxWidth: "100%" }} />
-          </Space>
-          <Space className="welcome-actions" orientation="horizontal">
-            <Skeleton.Button active size="large" style={{ width: 170 }} />
-            <Skeleton.Button active size="large" style={{ width: 150 }} />
-          </Space>
-        </div>
+    <div className="page-stack" role="status" aria-label="Cargando contenido">
+      <Skeleton.Input active size="large" style={{ width: 190, maxWidth: "100%" }} />
+      <Card>
+        <Skeleton active title={{ width: "44%" }} paragraph={{ rows: 3, width: ["75%", "52%", "30%"] }} />
       </Card>
-
-      <Row gutter={[18, 18]}>
-        {[0, 1, 2].map((item) => (
-          <Col xs={24} md={8} key={item}>
-            <Card className="dashboard-stat-card" style={{ height: "100%" }}>
-              <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
-                <Skeleton.Input active style={{ width: 180 }} />
-                <Skeleton.Avatar active size={44} shape="circle" />
-                <Skeleton active paragraph={{ rows: 3 }} title={false} />
-              </Space>
-            </Card>
-          </Col>
-        ))}
-      </Row>
-
-      <Row gutter={[18, 18]}>
-        <Col xs={24} md={12}>
-          <Card>
-            <Skeleton active paragraph={{ rows: 4 }} />
-          </Card>
-        </Col>
-        <Col xs={24} md={12}>
-          <Card>
-            <Skeleton active paragraph={{ rows: 4 }} />
-          </Card>
-        </Col>
-      </Row>
+      <Card>
+        <Skeleton active avatar paragraph={{ rows: 2 }} />
+      </Card>
     </div>
   );
 }

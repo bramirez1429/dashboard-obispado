@@ -1,7 +1,8 @@
 "use client";
 
+import { PageHeading } from "@/components/panel/PageHeading";
+
 import {
-  ArrowLeftOutlined,
   MinusCircleOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
@@ -36,7 +37,6 @@ import {
   message,
 } from "antd";
 import type { Dayjs } from "dayjs";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import hymnsByNumberData from "@/data/hymns-by-number.json";
@@ -148,7 +148,7 @@ type AcceptedInterviewRecord = {
   sustaining_date: string | null;
 };
 
-const { Paragraph, Title } = Typography;
+const { Title } = Typography;
 const SPEECH_DATE_FIELD = "date";
 const initialPresideOptions = meetingMinutePresidesData.map((preside) => ({
   value: preside,
@@ -679,39 +679,12 @@ const NewMinutePage = () => {
 
   return (
     <main className={styles.page}>
+      <PageHeading title="Nueva minuta" back="/dashboard/minuta" hint="Completá las secciones y guardá la minuta al final.">
+        <Button href="/dashboard/minuta/antigua">Usar formato anterior</Button>
+      </PageHeading>
       <Card className={styles.card}>
-        <Flex align="center" gap={12} style={{ marginBottom: 16 }}>
-          <Link href="/dashboard/minuta" prefetch={false}>
-            <Button
-              aria-label="Volver a minuta"
-              icon={<ArrowLeftOutlined />}
-              shape="circle"
-            />
-          </Link>
-          <Title level={2} style={{ marginBottom: 16 }}>
-            Experiencia nueva de minuta
-          </Title>
-        </Flex>
-
-        <div className={styles.header}>
-          <div className={styles.headerContent}>
-            <Title className={styles.title} level={1}>
-              Crear minuta sacramental
-            </Title>
-            <Paragraph className={styles.subtitle}>
-              Completa los datos principales para preparar la minuta.
-            </Paragraph>
-          </div>
-          <div className={styles.headerActions}>
-            <Link href="/dashboard/minuta/antigua" prefetch={false}>
-              <Button>Minuta antigua</Button>
-            </Link>
-          </div>
-        </div>
-
-        <Divider className={styles.divider} />
-
         <Form
+          scrollToFirstError={{ focus: true }}
           className={styles.form}
           form={form}
           initialValues={{
@@ -736,7 +709,7 @@ const NewMinutePage = () => {
             <Row gutter={[16, 8]}>
               <Col xs={24} md={12}>
                 <Form.Item
-                  label="Fecha de la reunion"
+                  label="Fecha de la reunión"
                   name="date"
                   rules={[{ required: true, message: "Selecciona una fecha" }]}
                 >
@@ -894,16 +867,16 @@ const NewMinutePage = () => {
             <Row gutter={[16, 8]}>
               <Col xs={24} md={12}>
                 <Space orientation="vertical" style={{ width: "100%" }}>
-                  <Form.Item label="Oracion inicial" name="openingPrayer">
+                  <Form.Item label="Oración inicial" name="openingPrayer">
                     <Input placeholder="Nombre de quien ofrece la oracion" />
                   </Form.Item>
-                  <Form.Item label="Directora de musica" name="director">
+                  <Form.Item label="Directora de música" name="director">
                     <Input placeholder="Nombre de la directora de musica" />
                   </Form.Item>
                   <Form.Item label="Pianista" name="pianist">
                     <Input placeholder="Nombre del pianista" />
                   </Form.Item>
-                  <Form.Item label="Oracion final" name="closingPrayer">
+                  <Form.Item label="Oración final" name="closingPrayer">
                     <Input placeholder="Nombre de quien ofrece la oracion" />
                   </Form.Item>
                 </Space>
@@ -932,7 +905,7 @@ const NewMinutePage = () => {
 
           <section className={styles.section}>
             <Title className={styles.sectionTitle} level={2}>
-              Asuntos de barrio y estaca
+              Asuntos del barrio y de la estaca
             </Title>
             <WardStakeAffairsList />
           </section>
@@ -996,7 +969,7 @@ const NewMinutePage = () => {
                               rules={[
                                 {
                                   required: true,
-                                  message: "Ingresa el tiempo",
+                                  message: "Ingresá el tiempo",
                                 },
                               ]}
                             >
@@ -1057,15 +1030,9 @@ const NewMinutePage = () => {
             </Form.List>
           </section>
 
-          <div className={styles.actions}>
-            <Space wrap>
-              <Button type="primary" htmlType="submit" loading={isSaving}>
-                Guardar minuta
-              </Button>
-              <Link href="/dashboard/minuta" prefetch={false}>
-                <Button disabled={isSaving}>Cancelar</Button>
-              </Link>
-            </Space>
+          <div className="panel-form-actions">
+            <Button href="/dashboard/minuta" disabled={isSaving}>Cancelar</Button>
+            <Button type="primary" htmlType="submit" loading={isSaving}>Guardar minuta</Button>
           </div>
         </Form>
       </Card>

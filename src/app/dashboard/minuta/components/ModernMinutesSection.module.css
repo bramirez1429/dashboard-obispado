@@ -1,113 +1,48 @@
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  background: transparent;
-}
-
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .card {
-  display: flex;
-  width: 100%;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 18px;
-  background: #ffffff;
-  border: 1px solid #dbeafe;
-  border-radius: 14px;
-}
-
-.main {
-  flex: 1 1 auto;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 20px 24px 12px;
   min-width: 0;
 }
-
-.meta {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+.meta, .people, .attendance { display: flex; align-items: center; gap: 18px; }
+.meta { border-bottom: 1px solid var(--edge); padding-bottom: 16px; }
+.main { flex: 1; min-width: 0; }
+.main h2 { color: var(--ink); margin: 0 0 5px; font-size: 18px; font-weight: 800; letter-spacing: -.025em; }
+.calendar {
+  border-radius: 13px;
+  background: #eff3ff;
+  color: #3356bf;
+  width: 60px;
+  height: 64px;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 800;
+  text-transform: uppercase;
 }
-
-.metaContent {
-  min-width: 0;
-}
-
-.avatar {
-  background: #e0f2fe !important;
-  color: #0284c7 !important;
-}
-
-.title {
-  margin: 0 !important;
-  color: #0f172a !important;
-  font-size: 22px !important;
-  font-weight: 600 !important;
-  line-height: 1.2 !important;
-}
-
-.description {
-  color: #475569;
-}
-
-.buttons {
-  max-width: 100%;
-  margin-top: 14px;
-  margin-left: 48px;
-}
-
-.buttons :global(.ant-divider-vertical) {
-  height: 14px;
-  border-inline-start-color: #bae6fd;
-}
-
-.minuteInfoCard {
-  min-width: 190px;
-  align-self: flex-start;
-  background: #e0f2fe !important;
-  border: 1px solid #bae6fd !important;
-  border-radius: 14px !important;
-}
-
-.minuteInfoCard :global(.ant-card-body) {
-  padding: 12px 16px !important;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 82px;
-  text-align: center;
-}
-
-.minuteDate {
-  color: #0284c7 !important;
-  font-weight: 600;
-}
-
-.minuteAttendance {
-  color: #0369a1 !important;
-  font-size: 13px;
-}
-
-.empty {
-  padding: 28px 0;
-}
-
-@media (max-width: 768px) {
-  .buttons {
-    margin-left: 0;
-  }
-
-  .card {
-    flex-direction: column;
-  }
-
-  .minuteInfoCard {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .minuteInfoCard :global(.ant-card-body) {
-    align-items: center;
-  }
+.calendar span { font-size: 23px; }
+.people, .attendance { font-size: 14px; color: var(--muted); flex-wrap: wrap; gap: 5px 20px; overflow-wrap: anywhere; }
+.people strong, .attendance strong { color: var(--ink); font-weight: 650; margin-left: 4px; }
+.attendance { flex-direction: column; gap: 0; font-size: 13px; }
+.attendance strong { font-size: 20px; }
+.buttons { max-width: 100%; margin: 10px 0 0; }
+.buttons :global(.ant-btn:not(.ant-btn-dangerous)) { color: #3153b7; }
+.buttons :global(.ant-divider) { margin: 0; }
+.empty { padding: 32px 8px; }
+@media (max-width: 680px) {
+  .card { padding: 16px 14px 10px; }
+  .meta { flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+  .main h2 { font-size: 16px; }
+  .calendar { width: 48px; height: 54px; }
+  .calendar span { font-size: 20px; }
+  .people { display: grid; font-size: 13px; gap: 3px; }
+  .attendance { flex-direction: row; width: 100%; justify-content: space-between; }
+  .attendance strong { font-size: 15px; }
+  .buttons :global(.ant-btn) { min-height: 40px; min-width: 40px; }
+  .buttons :global(.ant-divider) { display: none; }
 }
